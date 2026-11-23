@@ -255,7 +255,7 @@ const FamilyMemberForm = ({
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.MOTHER_CHILD_SECTION].hidden = true;
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.PHASE_2].hidden = true;
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.TRANSFER_DETAILS].hidden = true;
-           metadata[MEMBER_FORM_VALIDATIONS_SECTION.VERIFICATION].hidden = false;
+          metadata[MEMBER_FORM_VALIDATIONS_SECTION.VERIFICATION].hidden = false;
         } else if (transferTo == FAMILY_MEMBER_VALUE.IN_COUNTRY) {
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.TRANSFER_DETAILS].hidden = false;
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.DEMOGRAPHIC].hidden = true;
@@ -264,7 +264,7 @@ const FamilyMemberForm = ({
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.BLOOD_PRESSURE].hidden = true;
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.MOTHER_CHILD_SECTION].hidden = true;
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.PHASE_2].hidden = true;
-           metadata[MEMBER_FORM_VALIDATIONS_SECTION.VERIFICATION].hidden = false;
+           metadata[MEMBER_FORM_VALIDATIONS_SECTION.VERIFICATION].hidden = true;
         }
 
         else {
@@ -274,7 +274,7 @@ const FamilyMemberForm = ({
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.BLOOD_PRESSURE].hidden = false;
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.MOTHER_CHILD_SECTION].hidden = false;
           metadata[MEMBER_FORM_VALIDATIONS_SECTION.PHASE_2].hidden = false;
-          metadata[MEMBER_FORM_VALIDATIONS_SECTION.VERIFICATION].hidden = false;
+          metadata[MEMBER_FORM_VALIDATIONS_SECTION.VERIFICATION].hidden = true;
 
           editRowCallback(
             metadata,

@@ -22,7 +22,6 @@ const SideBar = () => {
   const { maxDate, minDate } = useSelector((state) => state.metadata);
   const selectedYear = useSelector((state) => state.data.tei.selectedYear);
   const { selected6Month } = selectedYear;
-
   const childRef = useRef();
 
   const onChangeFamily = (index, year) => {
@@ -86,6 +85,7 @@ const SideBar = () => {
           handleAddSelectedYear={handleAddSelectedYear}
           warningText={warningText}
           setWarningText={setWarningText}
+          disabled={currentEvents.length !== 0}// disable add year button if there is event
         />
 
         <SidebarItem

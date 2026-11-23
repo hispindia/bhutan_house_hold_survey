@@ -805,6 +805,18 @@ const locale = {
     en: "Download",
     lo: "ດາວໂຫຼດ",
   },
+  referList: {
+    en: "Refer list",
+    lo: "ລາຍການສົ່ງຕໍ່",
+  },
+  transferToHousehold: {
+    en: "Transfer to Household",
+    lo: "ຍ້າຍໄປຄົວເຮືອນ",
+  },
+  transferSuccess: {
+    en: "Member transferred successfully to household",
+    lo: "ຍ້າຍສະມາຊິກໄປຄົວເຮືອນສໍາເລັດແລ້ວ",
+  },
   list: {
     en: "List",
     lo: "ໂຫຼດລາຍຊື່ຄືນໃໝ່",

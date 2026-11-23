@@ -12,6 +12,7 @@ import RightSideButtonsContainer from "../../containers/ControlBar/RightSideButt
 import OfflineModeButton from "@/containers/ControlBar/OfflineModeButton";
 import PushToServerButton from "@/containers/ControlBar/PushToServerButton";
 import ListButtonContainer from "@/containers/ControlBar/ListButton";
+import ReferListButtonContainer from "@/containers/ControlBar/ReferListButton";
 import manifest from "../../../manifest.webapp.json";
 
 
@@ -26,6 +27,10 @@ const items = [
     key: "5",
     label: <ListButtonContainer />,
   },
+  // {
+  //   key: "7",
+  //   label: <ReferListButtonContainer />,
+  // },
   {
     key: "3",
     label: <OfflineModeButton />,
@@ -82,9 +87,13 @@ const ControlBar = () => {
             <ReportButtonContainer />
           </div> */}
 
-          <div className="d-none d-lg-block">
+          <div className="d-none d-lg-block mr-3">
             <ListButtonContainer />
           </div>
+
+          {/* <div className="d-none d-lg-block">
+            <ReferListButtonContainer />
+          </div> */}
         </div>
 
         <RightSideButtonsContainer />

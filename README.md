@@ -117,3 +117,23 @@ This PWA includes comprehensive offline support:
 - [React Documentation](https://react.dev/)
 - [DHIS2 Documentation](https://docs.dhis2.org/)
 
+Transfer Member without premission 
+
+1.Add Button in Famliy Member page at the Right side of the Add New Member
+2.Clicking the search button opens a modal pre-populated with the dwelling number (b4UUhQPwlRH) if available, and allows custom search queries.
+3.Searches members via:
+/api/trackedEntityInstances/query.json?ouMode=ACCESSIBLE&program=L0EgY4EomHv&attribute=b4UUhQPwlRH:EQ:<value>&paging=false
+Displays the search results in a table inside the popup with pagination.
+4. API Added to DataApiClass.js
+Added getHouseholdMembersByDwellingNo(dwellingNo):
+Queries the household by b4UUhQPwlRH in program=L0EgY4EomHv.
+Retrieves the family’s member list in program=xvzrp56zKvI using gv9xX5w4kKt:EQ:<householdTeiId> (with fallback to direct hDE1WNqTTwF).
+Added getTrackedEntityInstanceDetail(id, program = “xvzrp56zKvI”):
+Fetches the full TEI details with enrollments and events using /api/trackedEntityInstances/${id}.json?program=${program}&fields=*.
+A. Search & Member Details Modal in CascadeTable.component.jsx
+Search Button: Positioned beside addNewMember with the search icon.
+Search Modal: Opens an Ant Design modal displaying search results for members belonging to that dwelling.
+Member Click Action:
+When you click on any member row in the search popup, it closes the search popup and immediately opens the Family Member Details modal (CaptureForm), displaying all member details (Individual Registration, Membership Status, Transfer Details, etc.) with the editable toggle switch and form action buttons exactly as shown in the screenshot.
+5.Automatically Send Yes (true) for gNWKJIW6Uas (Refer)CascadeTable Component (CascadeTable.component.jsx):Initialized gNWKJIW6Uas: “true” when adding a new member.Ensured handleAddNewRow and handleEditRow preserve/set gNWKJIW6Uas = “true”.Payload Generation (src/redux/sagas/data/utils.js):In generateTEIDhis2Payload, attribute gNWKJIW6Uas automatically defaults to “true” (Yes) for members of program xvzrp56zKvI if not explicitly set.
+6. Refer List Tab on the List PageDataApiClass (DataApiClass.js):Added getReferredMembers(ouId) which queries /api/trackedEntityInstances/query.json?ouMode=ACCESSIBLE&program=xvzrp56zKvI&attribute=gNWKJIW6Uas:EQ:true (optionally filtered by selected orgUnit).RegisteredTeiList (src/components/RegisteredTeiList/index.jsx & src/containers/RegisteredTeiList/index.jsx):Added tabs on the list screen:List (the existing household list with full pagination, sorting, deletion, and row clicks preserved exactly as before).Refer list (tab alongside “List”) displaying all members who have gNWKJIW6Uas equal to Yes (true) with details like Name, ID Type, ID Number, Sex, Date of Birth, Age, Unique Dwelling ID, Organisation Unit, and Refer status badge.Clicking any member in the Refer list navigates directly to their household form.

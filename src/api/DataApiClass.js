@@ -254,6 +254,17 @@ export default class DataApiClass extends BaseApiClass {
     );
   };
 
+  getTrackedEntityInstanceDetail = (id, program = "xvzrp56zKvI") => {
+    return pull(
+      this.baseUrl,
+      this.username,
+      this.password,
+      `/api/trackedEntityInstances/${id}.json`,
+      { paging: false },
+      [`fields=*`, `program=${program}`]
+    );
+  };
+
   getParentsByOuId = (id) => {
     return pull(
       this.baseUrl,
@@ -283,21 +294,110 @@ export default class DataApiClass extends BaseApiClass {
     );
   };
 
+  queryTrackedEntityInstances = (program, attributeFilter, ouMode = "ACCESSIBLE", extraParams = []) => {
+    const params = [
+      `ouMode=${ouMode}`,
+      `program=${program}`,
+      `attribute=${attributeFilter}`,
+      ...extraParams,
+    ];
+    return pull(
+      this.baseUrl,
+      this.username,
+      this.password,
+      `/api/trackedEntityInstances/query.json`,
+      { paging: false },
+      params
+    );
+  };
+
+  getHouseholdMembersByDwellingNo = async (dwellingNo) => {
+    const encodedNo = encodeURIComponent(dwellingNo);
+    // 1. Search household in program L0EgY4EomHv by b4UUhQPwlRH
+    const householdRes = await this.queryTrackedEntityInstances(
+      "L0EgY4EomHv",
+      `b4UUhQPwlRH:EQ:${encodedNo}`
+    );
+
+    let memberRows = [];
+    let memberHeaders = [];
+
+    const householdTei = householdRes?.rows?.[0]?.[0];
+    if (householdTei) {
+      // 2. Query members linked to this household by gv9xX5w4kKt
+      const membersByFamilyRes = await this.queryTrackedEntityInstances(
+        "xvzrp56zKvI",
+        `gv9xX5w4kKt:EQ:${householdTei}`
+      );
+      if (membersByFamilyRes?.rows?.length > 0) {
+        memberRows = membersByFamilyRes.rows;
+        memberHeaders = membersByFamilyRes.headers;
+      }
+    }
+
+    // 3. Fallback: query members directly by dwelling attribute hDE1WNqTTwF if no rows
+    if (memberRows.length === 0) {
+      const directRes = await this.queryTrackedEntityInstances(
+        "xvzrp56zKvI",
+        `hDE1WNqTTwF:EQ:${encodedNo}`
+      );
+      if (directRes?.rows?.length > 0) {
+        memberRows = directRes.rows;
+        memberHeaders = directRes.headers;
+      }
+    }
+
+    return {
+      householdRes,
+      headers: memberHeaders,
+      rows: memberRows,
+    };
+  };
+
+  getReferredMembers = (ouId) => {
+    // Check both boolean true and textual Yes representations, and allow accessible OU mode
+    const params = [
+      ouId ? "ouMode=DESCENDANTS" : "ouMode=ACCESSIBLE",
+      "program=xvzrp56zKvI",
+      "attribute=gNWKJIW6Uas:IN:true;Yes;YES;True;1",
+    ];
+    if (ouId) {
+      params.push(`ou=${ouId}`);
+    }
+    return pull(
+      this.baseUrl,
+      this.username,
+      this.password,
+      `/api/trackedEntityInstances/query.json`,
+      { paging: false },
+      params
+    );
+  };
+
 
   getTrackedEntityInstances = (ou, filters, attributes, program) => {
     console.log("trackedEntities");
+    const queryParams = [
+      `orgUnit=${ou}`,
+      `ouMode=SELECTED`,
+      `program=${program}`,
+    ];
+
+    if (filters && filters.length > 0) {
+      queryParams.push(filters.join("&"));
+    }
+
+    if (attributes && attributes.length > 0) {
+      queryParams.push(attributes.map((e) => "attribute=" + e).join("&"));
+    }
+
     return pull(
       this.baseUrl,
       this.username,
       this.password,
       `/api/tracker/trackedEntities.json`,
       {},
-      [
-        `orgUnit=${ou}`,
-        `program=${program}`,
-        filters.join("&"),
-        attributes.map((e) => "attribute=" + e).join("&"),
-      ]
+      queryParams
     );
   };
 

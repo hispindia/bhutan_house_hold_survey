@@ -145,7 +145,12 @@ const convertValueBack = (valueType, value) => {
     case "TIME":
       return moment(value);
     case "BOOLEAN":
-      return value + "";
+      if (value === "Yes" || value === "YES" || value === true || value === "true" || value === 1 || value === "1") {
+        return "true";
+      } else if (value === "No" || value === "NO" || value === false || value === "false" || value === 0 || value === "0") {
+        return "false";
+      }
+      return value ? value + "" : "";
     case "TRUE_ONLY":
       // Convert 1 to "true", 0 to empty string for TRUE_ONLY fields
       if (value === "1" || value === 1 || value === "true") {
@@ -192,9 +197,15 @@ export function* generateTEIDhis2Payload(payload, programMetadata) {
       return;
     }
 
+    let val = memberDetails[attr.id];
+    // Automatically set Refer attribute (gNWKJIW6Uas) to true (Yes) for family member
+    if (attr.id === "gNWKJIW6Uas" && (val === undefined || val === null || val === "")) {
+      val = "Yes";
+    }
+
     tei.attributes.push({
       attribute: attr.id,
-      value: convertValueBack(attr.valueType, memberDetails[attr.id]),
+      value: convertValueBack(attr.valueType, val),
     });
   });
 

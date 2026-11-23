@@ -6,8 +6,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { FAMILY_MEMBER_METADATA_CUSTOMUPDATE, FORM_ACTION_TYPES } from "../constants";
 
 // Icon
-import { faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { dataApi } from "@/api";
 
 /* SELECTOR */
 import { updateCascade } from "@/redux/actions/data/tei/currentCascade";
@@ -16,7 +17,7 @@ import { isImmutableYear } from "@/utils/event";
 import { convertAttributesToForm, modifiedFormAttributesDisabledEnabled } from "@/utils/formMetadeta";
 import { LocalStorageMemberForm, LocalStorageSelecteRow } from "@/utils/localStorageManager";
 import { CloseOutlined } from "@ant-design/icons";
-import { Switch } from "antd";
+import { Input, Modal as AntdModal, Spin, Switch, Table } from "antd";
 import _ from "lodash";
 import moment from "moment";
 import { useTranslation } from "react-i18next";
@@ -74,6 +75,109 @@ const CascadeTable = (props) => {
   const [formStatus, setFormStatus] = useState(FORM_ACTION_TYPES.NONE);
   const [editable, setEditable] = useState(false);
 
+  // Member search popup states
+  const [searchModalVisible, setSearchModalVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchHeaders, setSearchHeaders] = useState([]);
+
+  const handleOpenSearchModal = () => {
+    const defaultSearchVal = profile?.attributes?.["b4UUhQPwlRH"] || "";
+    setSearchQuery(defaultSearchVal);
+    setSearchResults([]);
+    setSearchModalVisible(true);
+    if (defaultSearchVal) {
+      performSearch(defaultSearchVal);
+    }
+  };
+
+  const performSearch = async (val) => {
+    const trimmed = (val !== undefined ? val : searchQuery)?.trim();
+    if (!trimmed) return;
+    setSearching(true);
+    try {
+      const res = await dataApi.getHouseholdMembersByDwellingNo(trimmed);
+      if (res && res.headers && res.rows) {
+        setSearchHeaders(res.headers);
+        const mappedRows = res.rows.map((row, rIdx) => {
+          const rowObj = { _rawRow: row, key: row[0] || rIdx };
+          res.headers.forEach((h, hIdx) => {
+            rowObj[h.name] = row[hIdx];
+          });
+          return rowObj;
+        });
+        setSearchResults(mappedRows);
+      } else {
+        setSearchResults([]);
+      }
+    } catch (err) {
+      console.error("Search member error:", err);
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleSelectMemberRow = async (record) => {
+    const teiId = record.instance || record._rawRow?.[0];
+    if (!teiId) return;
+
+    // Check if member already exists in current data table
+    const existingIndex = data.findIndex((d) => d.id === teiId);
+    if (existingIndex > -1) {
+      setSearchModalVisible(false);
+      handleSelectRow(null, data[existingIndex], existingIndex);
+      return;
+    }
+
+    try {
+      // Fetch full details of the member from API
+      const detail = await dataApi.getTrackedEntityInstanceDetail(teiId, "xvzrp56zKvI");
+      const memberRow = { id: teiId };
+
+      if (detail?.attributes && Array.isArray(detail.attributes)) {
+        detail.attributes.forEach((attr) => {
+          memberRow[attr.attribute] = attr.value;
+        });
+      }
+
+      const enr = detail?.enrollments?.[0];
+      const events = enr?.events || [];
+      events.forEach((ev) => {
+        const evDate = ev.occurredAt || ev.eventDate;
+        const evYear = evDate ? moment(evDate).year() : null;
+        if (!year || evYear === Number(year)) {
+          ev.dataValues?.forEach((dv) => {
+            memberRow[dv.dataElement] = dv.value;
+          });
+        }
+      });
+
+      // Close search modal and open Family Member Details (CaptureForm modal)
+      setSearchModalVisible(false);
+      setFormStatus(FORM_ACTION_TYPES.EDIT);
+      formModel.set(FORM_ACTION_TYPES.EDIT);
+      dialogControl.open();
+      rowModel.set(memberRow);
+      setSelectedData(memberRow);
+      setSelectedRowIndex(data.length);
+      setEditable(true);
+    } catch (err) {
+      console.error("Fetch member detail error:", err);
+      // Fallback: construct from table record
+      const memberRow = { ...record, id: teiId };
+      setSearchModalVisible(false);
+      setFormStatus(FORM_ACTION_TYPES.EDIT);
+      formModel.set(FORM_ACTION_TYPES.EDIT);
+      dialogControl.open();
+      rowModel.set(memberRow);
+      setSelectedData(memberRow);
+      setSelectedRowIndex(data.length);
+      setEditable(true);
+    }
+  };
+
   const rowEvents = {
     onClick: (e, row, rowIndex) => {
       if (isImmutableYear(year, immutableYear)) return;
@@ -98,6 +202,9 @@ const CascadeTable = (props) => {
   const handleEditRow = (e, row, rowIndex) => {
     // Update data
     let rows = _.clone(data);
+    if (!row.gNWKJIW6Uas) {
+      row.gNWKJIW6Uas = "Yes";
+    }
     rows[rowIndex] = { ...row };
 
     let dataRows = {
@@ -129,14 +236,23 @@ const CascadeTable = (props) => {
     formModel.set(FORM_ACTION_TYPES.ADD_NEW);
     dialogControl.open();
 
-    setSelectedData({ id: generateUid(), isNew: true, hDE1WNqTTwF: profile.attributes["b4UUhQPwlRH"] });
-    rowModel.set({ id: generateUid(), isNew: true, hDE1WNqTTwF: profile.attributes["b4UUhQPwlRH"] });
+    const newMemberInitialData = {
+      id: generateUid(),
+      isNew: true,
+      hDE1WNqTTwF: profile.attributes["b4UUhQPwlRH"],
+      gNWKJIW6Uas: "Yes",
+    };
+    setSelectedData(newMemberInitialData);
+    rowModel.set(newMemberInitialData);
     setSelectedRowIndex(null);
   };
 
   const handleAddNewRow = (e, row, continueAdd) => {
     // Add new data
     !continueAdd && setFormStatus(FORM_ACTION_TYPES.NONE);
+    if (!row.gNWKJIW6Uas) {
+      row.gNWKJIW6Uas = "Yes";
+    }
     data.push(row);
 
     let dataRows = {
@@ -432,11 +548,11 @@ const CascadeTable = (props) => {
         </div>
 
         <div className="row">
-          <div className="mb-4 mr-auto mr-sm-0">
+          <div className="mb-4 mr-auto mr-sm-0 d-flex gap-2 align-items-center">
             <Button
               type="button"
               size="sm"
-              style={{ width: 160 }}
+              style={{ minWidth: 160 }}
               className="btn btn-success"
               onClick={() => handleBeforeAddNewRow()}
               aria-controls="collapseExample"
@@ -444,8 +560,100 @@ const CascadeTable = (props) => {
             >
               {t("addNewMember")}
             </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="btn btn-primary ml-2 d-flex align-items-center"
+              style={{ gap: 6 }}
+              title="Search Member"
+              onClick={handleOpenSearchModal}
+            >
+              <FontAwesomeIcon icon={faSearch} />
+              <span>{t("search") || "Search"}</span>
+            </Button>
           </div>
         </div>
+
+        {/* Member Search & Details Modal */}
+        <AntdModal
+          title={
+            <span>
+              <FontAwesomeIcon icon={faSearch} className="mr-2" style={{ marginRight: 8 }} />
+              {t("searchMember") || "Search Member"}
+            </span>
+          }
+          open={searchModalVisible}
+          onCancel={() => {
+            setSearchModalVisible(false);
+            setSelectedMemberDetail(null);
+          }}
+          footer={null}
+          width={900}
+          destroyOnClose
+        >
+          <div style={{ marginBottom: 16 }}>
+            <Input.Search
+              placeholder="Search by Unique Dwelling No. (b4UUhQPwlRH)"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onSearch={(val) => performSearch(val)}
+              enterButton="Search"
+              loading={searching}
+              allowClear
+            />
+          </div>
+
+          <Spin spinning={searching}>
+            <div style={{ marginBottom: 16 }}>
+              <h6 style={{ fontWeight: 600 }}>
+                {t("searchResults") || "Search Results"}{" "}
+                {searchResults.length > 0 && `(${searchResults.length})`}
+              </h6>
+              <p style={{ fontSize: 13, color: "#666", marginBottom: 8 }}>
+                Click on any member row below to open and view/edit all details in the Family Member Details form.
+              </p>
+              <Table
+                size="small"
+                bordered
+                dataSource={searchResults}
+                pagination={{ pageSize: 5 }}
+                scroll={{ x: "max-content" }}
+                columns={
+                  searchHeaders.length > 0
+                    ? searchHeaders
+                        .filter((h) => !h.hidden)
+                        .slice(0, 7)
+                        .map((h) => ({
+                          title: h.column || h.name,
+                          dataIndex: h.name,
+                          key: h.name,
+                          render: (text) => text || "-",
+                        }))
+                    : [
+                        { title: "Instance", dataIndex: "instance", key: "instance" },
+                        {
+                          title: "Unique Dwelling No.",
+                          dataIndex: "b4UUhQPwlRH",
+                          key: "b4UUhQPwlRH",
+                        },
+                        {
+                          title: "Organisation Unit",
+                          dataIndex: "ouname",
+                          key: "ouname",
+                        },
+                      ]
+                }
+                onRow={(record) => ({
+                  onClick: () => handleSelectMemberRow(record),
+                  style: { cursor: "pointer" },
+                })}
+                locale={{
+                  emptyText: searching ? "Searching..." : "No members found",
+                }}
+              />
+            </div>
+          </Spin>
+        </AntdModal>
         <div className="row">
           <div className="col-md-12 order-md-12 mb-12 table-sm overflow-auto table-responsive pl-0">
             <BootstrapTable
