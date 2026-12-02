@@ -1,6 +1,7 @@
 import SideBarContainer from "@/containers/SideBar";
 import withDhis2FormItem from "@/hocs/withDhis2Field";
 import useHouseholdSurveyForm from "@/hooks/useHouseholdSurveyForm";
+import { RightOutlined } from "@ant-design/icons";
 import { Button, Col, Form, Row, Table, Tabs } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,11 +9,15 @@ import { useDispatch, useSelector } from "react-redux";
 import CFormControl from "../CustomAntForm/CFormControl";
 import InputField from "../InputField";
 import SavingIndicator from "./SavingIndicator";
+import dayjs from "dayjs";
 
 /* style */
 import { debounce } from "lodash";
 import "./index.css";
-import { submitAttributes } from "@/redux/actions/data";
+import { changeTab, submitAttributes } from "@/redux/actions/data";
+import { LocalStorageTab } from "@/utils/localStorageManager";
+
+const localTab = new LocalStorageTab();
 
 const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
   const dataElements = useSelector(
@@ -23,13 +28,14 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
     (state) => state.data.tei.submitEventLoading
   );
   const attributes = useSelector((state) => state.data.tei.data.currentTei?.attributes);
+  const selectedYear = useSelector((state) => state.data.tei.selectedYear);
+  const isReadOnlyYear = Number(selectedYear?.year) <= 2025;
   const dispatch = useDispatch();
   const Dhis2FormItem = useMemo(
     () => withDhis2FormItem(dataElements)(CFormControl),
     [dataElements]
   );
   const { form, surveyList, loadServeyFields } = useHouseholdSurveyForm(values);
-
   const { t } = useTranslation();
   const [formData, setFormData] = useState({});
 
@@ -37,7 +43,7 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
     {
       dataIndex: "label",
       key: "label",
-      render: (value, row, index) => {
+      render: (value, row) => {
         const { type, styles } = row;
         return {
           children: value,
@@ -63,7 +69,7 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
     {
       dataIndex: "input2",
       key: "input2",
-      render: (value, row, index) => {
+      render: (value, row) => {
         return {
           children: value,
           props: {
@@ -111,8 +117,8 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
   useEffect(() => {
     loadServeyFields();
   }, []);
-
-  const dataSource = surveyList.map((row, index) => {
+console.log('surveyListyyyyyyyyyyyyyyy',surveyList.filter((row) => !row.hidden && !row.permanentHide))
+  const dataSource = surveyList.filter((row) => !row.hidden && !row.permanentHide).map((row, index) => {
     const {
       uid,
       some,
@@ -153,7 +159,7 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
                 showFieldFunc={showFieldFunc}
                 childPropsFunc={childPropsFunc}
               >
-                <InputField size="small" style={{ minWidth: "100%" }} />
+                <InputField disabled={isReadOnlyYear} size="small" style={{ minWidth: "100%" }} />
               </Dhis2FormItem>
             ),
           };
@@ -171,6 +177,7 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
                 <InputField
                   value={formData[uid] || ""}
                   hidden={permanentHide == true ? true : hidden}
+                  disabled={isReadOnlyYear}
                   size="small"
                 />
               </Dhis2FormItem>
@@ -184,6 +191,7 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
                 <InputField
                   value={formData[uid] || ""}
                   hidden={permanentHide == true ? true : hidden}
+                  disabled={isReadOnlyYear}
                   size="small"
                 />
               </Dhis2FormItem>
@@ -197,6 +205,7 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
                 <InputField
                   value={formData[uid] || ""}
                   hidden={permanentHide == true ? true : hidden}
+                  disabled={isReadOnlyYear}
                   size="small"
                 />
               </Dhis2FormItem>
@@ -247,19 +256,21 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
         <Col className="leftBar mr-2 mt-2">
           <SideBarContainer />
 
-          <Row justify="center">
-            <Button
-              type="primary"
-              htmlType="submit"
-              className="mt-2"
-              style={{
-                width: "100%",
-                backgroundColor: "#4CAF50",
-              }}
-            >
-              {t("save")}
-            </Button>
-          </Row>
+          {!isReadOnlyYear && (
+            <Row justify="center">
+              <Button
+                type="primary"
+                htmlType="submit"
+                className="mt-2"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#4CAF50",
+                }}
+              >
+                {t("save")}
+              </Button>
+            </Row>
+          )}
         </Col>
 
         {events && events.length > 0 ? (
@@ -270,58 +281,66 @@ const CensusDetailForm = ({ onSubmit, onTabChange, values }) => {
               items={items}
               onChange={onTabChange}
             />
-            <Button
-              type="primary"
-              className="mt-2"
-              onClick={() => {
-                console.log("values before submit", values);
-                if (!values?.tjXaQPI9OcQ) {
-                  return alert("Please select Household Survey Date");
-                }
-                // if (values?.tjXaQPI9OcQ) {
-                //   if (attributes?.RhN4IqcEqz9 !== "true" && attributes?.RhN4IqcEqz9 !== true) {
-                //     const updatedAttributes = {
-                //       ...attributes,
-                //       RhN4IqcEqz9: true,
-                //     };
-                //     dispatch(submitAttributes(updatedAttributes));
-                //   }
-                // }  
-                if (
-                  values?.XzNHbMtGHIR === undefined ||
-                  values?.XzNHbMtGHIR === null ||
-                  values?.XzNHbMtGHIR === ""
-                ) {
-                  return alert("Please select a value for Data verified");
-                }
+            {!isReadOnlyYear && (
+              <Button
+                type="primary"
+                className="mt-2"
+                onClick={() => {
+                  console.log("values before submit", values);
+                  if (!values?.tjXaQPI9OcQ) {
+                    return alert("Please select Household Survey Date");
+                  }
+                  // if (values?.tjXaQPI9OcQ) {
+                  //   if (attributes?.RhN4IqcEqz9 !== "true" && attributes?.RhN4IqcEqz9 !== true) {
+                  //     const updatedAttributes = {
+                  //       ...attributes,
+                  //       RhN4IqcEqz9: true,
+                  //     };
+                  //     dispatch(submitAttributes(updatedAttributes));
+                  //   }
+                  // }  
+                  if (
+                    values?.XzNHbMtGHIR === undefined ||
+                    values?.XzNHbMtGHIR === null ||
+                    values?.XzNHbMtGHIR === ""
+                  ) {
+                    return alert("Please select a value for Data verified");
+                  }
+                  let updatedValues = { ...values };
+                  if (values?.XzNHbMtGHIR === "true") {
+                    const updatedAttributes = {
+                      ...attributes,
+                      zDaMIJqsk1k: true,
+                    };
 
-                if (values?.XzNHbMtGHIR === "true") {
-                  const updatedAttributes = {
-                    ...attributes,
-                    zDaMIJqsk1k: true,
-                  };
+                    dispatch(submitAttributes(updatedAttributes));
+                     // Update Household Survey Date with current date
+                    updatedValues["tjXaQPI9OcQ"] = dayjs().format("YYYY-MM-DD");
+                  }
 
-                  dispatch(submitAttributes(updatedAttributes));
-                }
+                  if (values?.XzNHbMtGHIR === "false") {
+                    const updatedAttributes = { ...attributes
+                      ,
+                      zDaMIJqsk1k: false,
+                     };
 
-                if (values?.XzNHbMtGHIR === "false") {
-                  const updatedAttributes = { ...attributes };
+                    // Remove the attribute completely
+                    // delete updatedAttributes.zDaMIJqsk1k;
 
-                  // Remove the attribute completely
-                  delete updatedAttributes.zDaMIJqsk1k;
+                    dispatch(submitAttributes(updatedAttributes));
+                  }
 
-                  dispatch(submitAttributes(updatedAttributes));
-                }
-
-                onSubmit(values);
-              }}
-              style={{
-                width: "10%",
-                backgroundColor: "#4CAF50",
-              }}
-            >
-              {t("save")}
-            </Button>
+                  onSubmit(updatedValues);
+                  dispatch(changeTab("3"));
+                  localTab.set("3");
+                }}
+                style={{
+                  backgroundColor: "#4CAF50",
+                }}
+              >
+                {t("saveAndProceedNext")} <RightOutlined />
+              </Button>
+            )}
           </Col>
         ) : (
           <div className="text-center mt-5">

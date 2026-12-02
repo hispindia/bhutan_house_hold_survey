@@ -14,7 +14,7 @@ import PushToServerButton from "@/containers/ControlBar/PushToServerButton";
 import ListButtonContainer from "@/containers/ControlBar/ListButton";
 import ReferListButtonContainer from "@/containers/ControlBar/ReferListButton";
 import manifest from "../../../manifest.webapp.json";
-
+import { useDispatch, useSelector } from "react-redux";
 
 const { controlBarContainer } = styles;
 
@@ -43,7 +43,7 @@ const items = [
     key: "2",
     label: <ReportButtonContainer />,
   },
-   {
+  {
     key: "6",
     label: (
       <div className="d-flex align-items-center">
@@ -54,6 +54,15 @@ const items = [
 ];
 
 const ControlBar = () => {
+  const HouseHold = useSelector((state) => state.teis?.teis?.total);
+  const VerifiedHouseholds = useSelector((state) => state.teis?.teis?.instances?.filter((tei) => tei.attributes?.some(
+    (attr) =>
+      attr.attribute === "zDaMIJqsk1k" &&
+      attr.value === "true"
+  )
+  ).length);
+  console.log('HouseHold in control bar==', HouseHold)
+  console.log('VerifiedHouseholds in control bar==', VerifiedHouseholds)
   return (
     <>
       <div className={controlBarContainer}>
@@ -68,7 +77,7 @@ const ControlBar = () => {
                 items,
               }}
               trigger={["click"]}
-              //   dropdownRender={(menu) => <div>{cloneElement(menu)}</div>}
+            //   dropdownRender={(menu) => <div>{cloneElement(menu)}</div>}
             >
               <a onClick={(e) => e.preventDefault()}>
                 {/* hamburger icon */}
@@ -94,6 +103,13 @@ const ControlBar = () => {
           {/* <div className="d-none d-lg-block">
             <ReferListButtonContainer />
           </div> */}
+          {/* { HouseHold && ( */}
+              <div className="mr-3 mt-2 font-weight-bold">Total Households:{HouseHold}</div>
+           {/* )} */}
+          {/* {VerifiedHouseholds && ( */}
+            <div className="mr-3 mt-2 font-weight-bold">Verified Households:{VerifiedHouseholds}</div>
+          {/* )} */}
+
         </div>
 
         <RightSideButtonsContainer />

@@ -135,7 +135,7 @@ function* handleSubmitAttributes({ attributes }) {
       });
       yield put(
         getTeiSuccessMessage(
-          `Updated tracked entity instance: ${teiId} successfully`
+          `Data saved and verifed successfully`
         )
       );
     } else {

@@ -1,11 +1,11 @@
 {
-  "name": "Household Health Surveillance 1",
-  "short_name": "Household Health Surveillance 1",
-  "description": "Household Health Surveillance 1",
+  "name": "Household Health Surveillance 2",
+  "short_name": "Household Health Surveillance 2",
+  "description": "Household Health Surveillance 2",
   "background_color": "#5a0fc8",
   "theme_color": "#5a0fc8",
   "display": "standalone",
-  "version": "0.0.28",
+  "version": "0.0.40",
   "icons": [
     {
       "src": "./assets/icon-maskable.png",

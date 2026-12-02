@@ -122,6 +122,9 @@ const InputField = ({
           // onChange={(momentObject) => {
           //   onChange(momentObject.format("YYYY-MM-DD"));
           // }}
+          disabledDate={(current) => {
+            return current && current.year() !== dayjs().year();
+          }}
           {...props}
         />
       );

@@ -454,6 +454,7 @@ const locale = {
   hide: { en: "HIDE", lo: "ເຊື່ອງ" },
   update: { en: "UPDATE", lo: "ປັບປຸງ" },
   save: { en: "Save", lo: "ບັນທຶກ" },
+  saveAndProceedNext: { en: "Save and Proceed Next", lo: "Save and Proceed Next" },
   skip: { en: "Skip", lo: "མཆོང་ནི་" },
   deleteEvent: { en: "Delete Event", lo: "ລົບເຫດການ" }, //OK
 

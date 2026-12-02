@@ -32,7 +32,8 @@ function* handleGetTei() {
     const teiId = yield call(getTeiId);
     if (teiId) {
       yield call(initExistedDataSaga, teiId);
-      yield put(getTeiSuccessMessage(`Get tracked entity instance: ${teiId}`));
+      // yield put(getTeiSuccessMessage(`Get tracked entity instance: ${teiId}`));
+       yield put(getTeiSuccessMessage(`Data saved and verifed successfully`));
     } else {
       const selectedOu = yield select((state) => state.metadata.selectedOrgUnit);
       if (!selectedOu) {

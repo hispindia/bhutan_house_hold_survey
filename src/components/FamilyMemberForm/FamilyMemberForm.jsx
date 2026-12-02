@@ -94,10 +94,22 @@ const FamilyMemberForm = ({
 
   const [metadata, setMetadata] = useState(_.cloneDeep(originMetadata));
 
+  const surveyDate = currentEvent?.occurredAt || (year ? `${year}-06-30` : new Date());
+
   const getCascadeData = () => {
     let cascadeData = [];
     if (currentCascade && currentCascade[year]) {
-      cascadeData = currentCascade[year];
+      cascadeData = currentCascade[year].map((item) => {
+        const itemDob = item[FAMILY_MEMBER_METADATA_CUSTOMUPDATE.DOB] || item["DOB"];
+        if (itemDob) {
+          const recalculatedAge = calculateAge(itemDob, surveyDate);
+          return {
+            ...item,
+            [FAMILY_MEMBER_METADATA_CUSTOMUPDATE.AGE]: recalculatedAge,
+          };
+        }
+        return item;
+      });
     }
     return cascadeData;
   };
@@ -318,7 +330,7 @@ const FamilyMemberForm = ({
 
       // handle form validation on besis of DOB
       case FAMILY_MEMBER_METADATA_CUSTOMUPDATE.DOB:
-        const age = calculateAge(value);
+        const age = calculateAge(value, surveyDate);
         data[FAMILY_MEMBER_METADATA_CUSTOMUPDATE.AGE] = age;
         const sex = data[FAMILY_MEMBER_METADATA_CUSTOMUPDATE.SEX];
 

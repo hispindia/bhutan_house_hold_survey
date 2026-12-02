@@ -118,6 +118,12 @@ const InputField = (props) => {
         return (
           <DatePicker
             id={id}
+            disabled={disabled}
+             maxDate={dayjs()}
+          //  maxDate={dayjs().endOf("year")}
+            // disabledDate={(current) => {
+            //   return current && current.year() !== dayjs().year();
+            // }}
             // value={value ? dayjs(value) : ""}
             defaultValue={
               value && dayjs(value, format).isValid()

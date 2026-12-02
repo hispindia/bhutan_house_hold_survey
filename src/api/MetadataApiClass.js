@@ -181,6 +181,7 @@ export default class MetadataApiClass extends BaseApiClass {
         valueSet: null,
         displayInList: ptea.displayInList,
         disabled: false,
+        displayShortName: ptea.trackedEntityAttribute.displayShortName,
       };
       if (ptea.trackedEntityAttribute.optionSet) {
         tea.valueSet = optionSets.optionSets
@@ -197,6 +198,7 @@ export default class MetadataApiClass extends BaseApiClass {
         id: ps.id,
         displayName: ps.displayName,
         dataElements: ps.programStageDataElements.map((psde) => {
+          console.log('psdeeeeeeeeee',psde)
           const dataElement = {
             compulsory: psde.compulsory,
             id: psde.dataElement.id,
@@ -207,6 +209,8 @@ export default class MetadataApiClass extends BaseApiClass {
             description: psde.dataElement.description,
             valueType: psde.dataElement.valueType,
             valueSet: null,
+            displayShortName: psde.dataElement.displayShortName,
+
           };
           if (psde.dataElement.optionSet) {
             dataElement.valueSet = optionSets.optionSets

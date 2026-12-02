@@ -48,19 +48,19 @@ export const isImmutableYear = (year, immerYears) => {
 };
 
 // calculate Age with DOB
-export const calculateAge = (dob = new Date()) => {
+export const calculateAge = (dob = new Date(), targetDate = new Date()) => {
   // Parse the input date
   const birthDate = new Date(dob);
 
-  // Get today's date
-  const today = new Date();
+  // Reference date (defaults to today, or specific date/year like survey year)
+  const refDate = targetDate ? new Date(targetDate) : new Date();
 
   // Calculate the difference in years
-  let age = today.getFullYear() - birthDate.getFullYear();
+  let age = refDate.getFullYear() - birthDate.getFullYear();
 
-  // Adjust for the case where the birthday has not yet occurred this year
-  const monthDiff = today.getMonth() - birthDate.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+  // Adjust for the case where the birthday has not yet occurred in the reference year
+  const monthDiff = refDate.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && refDate.getDate() < birthDate.getDate())) {
     age--;
   }
 

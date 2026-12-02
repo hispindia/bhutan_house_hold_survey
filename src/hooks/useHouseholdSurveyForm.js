@@ -9,39 +9,39 @@ const useHouseholdSurveyForm = (values) => {
   const [form] = Form.useForm();
   const [surveyList, setSurveyList] = useState([]);
 
-  const hideForMaleria = [
-    "GtSSMCc6nXz",
-    "Ojvu6krZKBX",
-    "WTFyAoDjI4X",
-    "S4G690Rx8KD",
-    "FL0F1NaV4e2",
-    "b60lyh4IRgb",
-    "uMRfJEDErNx",
-    "rWCn0WGoAeS",
-  ];
-
   const selectedOuPath = useSelector((state) => state.metadata.selectedOrgUnit.path);
-
+  console.log('selectedOut path==', selectedOuPath)
+  console.log('tableRenderData====', tableRenderData)
   useEffect(() => {
     (async () => {
       try {
         const output = await metadataApi.getOUListForMaleria();
-        output.organisationUnits.forEach((item) => {
-          if (selectedOuPath.includes(item.id)) {
-            tableRenderData.forEach((item) => {
-              if (hideForMaleria.includes(item.uid)) {
-                item.permanentHide = false;
-              }
-            });
-            return;
-          }
-        });
-        setSurveyList(_.cloneDeep(tableRenderData));
+        console.log('outPut========', output)
+        const hasOrgUnit = output.organisationUnits.some((item) => selectedOuPath?.includes(item.id));
+        // tableRenderData?.forEach((item) => {
+        //   if(item.hasOwnProperty('permanentHide')) {
+        //     if(!hasOrgUnit) item.permanentHide = false;
+        //     else item.permanentHide = true;
+        //   }
+        // })
+         const updatedData = tableRenderData?.map((item) => {
+        if (Object.prototype.hasOwnProperty.call(item, "permanentHide")) {
+          item = {
+            ...item,
+            permanentHide: hasOrgUnit ? false : true,
+          };
+        }
+
+        return item;
+      });
+       setSurveyList(_.cloneDeep(updatedData));
+        console.log('tableRenderData====', tableRenderData)
+        // setSurveyList(_.cloneDeep(tableRenderData));
       } catch (error) {
         console.error("API Error:await metadataApi.getOUListForMaleria", error);
       }
     })();
-  }, []);
+  }, [selectedOuPath,tableRenderData]);
 
   useEffect(() => {
     form.resetFields();

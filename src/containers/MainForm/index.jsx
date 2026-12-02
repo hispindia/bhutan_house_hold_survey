@@ -36,7 +36,8 @@ const FormContainer = () => {
   const dispatch = useDispatch();
   useEffect(() => {
     dispatch(getTei());
-    dispatch(changeTab(localTab.get()));
+    dispatch(changeTab("1"));
+    localTab.set("1");
     return () => {
       dispatch(clear());
     };

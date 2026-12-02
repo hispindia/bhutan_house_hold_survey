@@ -66,7 +66,6 @@ const CascadeTable = (props) => {
   const profile = useSelector((state) => state.data.tei.data.currentTei);
   const { programMetadataMember } = useSelector((state) => state.metadata);
   const formAttrMetaData = useSelector((state) => state.metadata?.formMetaData || []);
-
   const [showData, setShowData] = useState(transformData(metadata, props.data, dataValuesTranslate, locale));
 
   const [selectedData, setSelectedData] = useState({});
@@ -560,7 +559,7 @@ const CascadeTable = (props) => {
             >
               {t("addNewMember")}
             </Button>
-            <Button
+            {/* <Button
               type="button"
               size="sm"
               className="btn btn-primary ml-2 d-flex align-items-center"
@@ -570,7 +569,7 @@ const CascadeTable = (props) => {
             >
               <FontAwesomeIcon icon={faSearch} />
               <span>{t("search") || "Search"}</span>
-            </Button>
+            </Button> */}
           </div>
         </div>
 

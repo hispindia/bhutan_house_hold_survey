@@ -17,7 +17,7 @@ const transformMetadataToColumns = (metadata, locale, dataValuesTranslate) => {
     .forEach((ele) => {
       let textFields = !_.isEmpty(ele.translations)
         ? ele.translations[locale]
-        : ele.displayName;
+        : ele.displayShortName
       const colC = {
         dataField: ele.code,
         text: textFields,

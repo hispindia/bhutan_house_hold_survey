@@ -2,7 +2,7 @@ import { call, put, select, takeLatest } from "redux-saga/effects";
 import { dataApi } from "../../../api";
 import { CLONE_EVENT, SUBMIT_EVENT, SUBMIT_EVENTS, UPDATE_EVENT_DATE } from "../../types/data/tei";
 import { generateTEIDhis2Payload, getCurrentEvent } from "./utils";
-import { transformEvent } from "@/utils/event";
+import { calculateAge, transformEvent } from "@/utils/event";
 
 import { getTei, getTeiError, getTeiSuccessMessage, loadTei, loadSubmitEvent } from "../../actions/data/tei";
 import { updateCascade } from "../../actions/data/tei/currentCascade";
@@ -135,6 +135,10 @@ function* handleCloneEvent({ year }) {
       cascadeData = cascadeData.filter((e) => e["status"] != "dead" && e["status"] != "transfer-out");
 
       cascadeData.forEach((e) => {
+        if (e["DOB"] || e["rB3psCPmxwE"]) {
+          const dob = e["rB3psCPmxwE"] || e["DOB"];
+          e["BaiVwt8jVfg"] = calculateAge(dob, `${year}-06-30`);
+        }
         if (e["age"] != "" && e["agetype"] == "age") {
           e["age"] = parseInt(e["age"]) + 1 + "";
         }

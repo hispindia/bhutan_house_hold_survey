@@ -48,7 +48,7 @@ const SidebarItem = ({
               onClick={() => onChangeFamily(idx, year, 0)}
             >
               <ListItemText primary={year} />
-              {selectedItem.year === year &&
+              {/* {selectedItem.year === year &&
               !isImmutableYear(year, immutableYear) ? (
                 <ListItemSecondaryAction>
                   <DeleteButton
@@ -56,7 +56,7 @@ const SidebarItem = ({
                     onHandleDelete={onDeleteEventFamily}
                   />
                 </ListItemSecondaryAction>
-              ) : null}
+              ) : null} */}
             </ListItem>
           );
         })
